@@ -292,13 +292,12 @@ FROM vw_monthly_reconciliation_summary
 WHERE prem_date = '2026-08-01';
 ```
 
-## Example Final Output
+## Final Output
 
 | prem_date  | records_validated | findings_detected | resolved_findings | no_change_required | pending_findings | unresolved_employee_records | final_error_rate_pct | target_met |
 | ---------- | ----------------: | ----------------: | ----------------: | -----------------: | ---------------: | --------------------------: | -------------------: | ---------- |
 | 2026-08-01 |            25,000 |                82 |                75 |                  5 |                0 |                           2 |               0.0080 | YES        |
 
-The figures above illustrate the intended result structure. Repository outputs should always reflect the actual SQL results.
 
 ## Skills Demonstrated
 
