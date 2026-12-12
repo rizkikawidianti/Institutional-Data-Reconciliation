@@ -1,354 +1,121 @@
-# Institutional-Data-Reconciliation
+# Institutional Data Reconciliation
 
-A synthetic SQL case study demonstrating cross-source employee premium reconciliation, anomaly detection, resolution logging, and monthly data-quality control.
+**MySQL | Financial Data Analysis | Data Quality | Exception Management**
 
 ## Project Overview
 
-A SQL-based financial data reconciliation case study that recreates a monthly reporting workflow involving employee-level premium submissions, aggregated financial reports and internal employee master data.
+A SQL-based financial data reconciliation case study that recreates a monthly institutional reporting workflow involving employee premium submissions, aggregated financial reports and internal employee master data.
 
-The project demonstrates cross-source reconciliation, business-rule validation, discrepancy investigation, resolution tracking and reporting-quality monitoring.
+Inspired by my professional experience in the pension and social insurance sector, this project demonstrates how independently maintained datasets can be reconciled, validated and monitored through structured SQL workflows.
 
-Based on my professional experience in the pension and social insurance sector, the workflow illustrates how analysts can identify inconsistencies, coordinate corrections and maintain traceable reporting processes across independently managed data sources.
-
-Data disclosure: All datasets, identifiers, financial values, findings and resolution outcomes in this repository are synthetic. The business context and analytical methodology are adapted from professional experience.
-
-## Business Objectives
-
-Reconcile employee and financial records across multiple sources.
-
-Identify discrepancies in participant information, premium amounts and city-level financial totals.
-
-Distinguish legitimate data differences from errors requiring investigation.
-
-Maintain a traceable history of findings and resolution decisions.
-
-Produce monthly reconciliation summaries to support operational review and reporting.
-
-> **Data disclosure:** This repository is a sanitized synthetic reconstruction of a real operational workflow. The business context and validation methodology reflect professional experience, while all names, identifiers, values, anomalies, and resolution outcomes shown here are synthetic.
+All source data, identifiers, financial values, findings and resolution outcomes in this project are synthetic.
 
 ## Business Problem
 
-Three sources were involved in the monthly reporting process:
+Employee-level premium submissions and aggregated financial reports are maintained by separate departments. Differences in employee information, salary values, branch allocations, premium amounts and city-level totals can affect reporting accuracy.
 
-1. **Internal employee master data** maintained by my company.
-2. **Employee-level premium data** submitted by the government HR department.
-3. **City-level financial totals** submitted by the government Finance department.
+The reconciliation process must identify these discrepancies, distinguish legitimate differences from potential errors, and preserve a traceable record of findings and resolution decisions.
 
-The independently maintained datasets could contain differences such as:
+## Business Objectives
 
-* Duplicate employee records
-* Employee IDs not found in the internal master
-* THP differences between HR and internal records
-* Employee-name differences
-* Branch or city-allocation differences
-* Premium dates recorded before employee start dates
-* Unusual premium values
-* City-level employee, THP, and premium total differences
-* Descriptive city names that differed from the internal city reference
-
-A detected difference was not automatically treated as fraud or an error. Some findings represented legitimate updates, timing differences, or naming variations. Each finding required confirmation before the appropriate source was updated.
+- Reconcile employee-level and city-level financial information across multiple sources.
+- Identify duplicate records, inconsistent identifiers and business-rule exceptions.
+- Measure data quality and identifiable employee impact separately.
+- Preserve findings and resolution history across validation runs.
+- Produce structured outputs for operational review and reporting.
 
-## Project Objective
+## Dataset
 
-Build a repeatable SQL workflow that could:
+The project uses four synthetic source datasets:
 
-* Detect employee-level anomalies
-* Reconcile HR and Finance totals by reporting period and city
-* Document city-reference differences neutrally
-* Preserve evidence of the initial findings
-* Record resolution history without overwriting earlier statuses
-* Calculate monthly reconciliation outcomes
-* Confirm whether the final employee-record error rate remained below 0.01%
+| Dataset | Purpose |
+|---|---|
+| Employee master | Internal employee reference data |
+| Employee premium data | HR submissions requiring validation |
+| Finance data | Aggregated city-level financial totals |
+| City reference | City and branch mapping |
 
-## Dataset Structure
+The employee premium dataset contains 25,144 source rows. August 2026 is the primary reporting period, with 25,137 records. Seven additional records contain earlier reporting dates.
 
-The project uses four synthetic source tables.
+## Analytical Workflow
 
-### `master_emp`
+1. Load source datasets and assign reproducible source-row identifiers.
+2. Create a baseline validation snapshot.
+3. Detect employee-level data quality exceptions.
+4. Reconcile HR and Finance totals by reporting period and city.
+5. Compare submitted city information against internal reference data.
+6. Register findings and maintain resolution history.
+7. Calculate record-level and employee-level quality indicators.
+8. Preserve initial findings during subsequent validation runs.
 
-Internal employee master data.
+## Key Results
 
-Key fields include:
+The current implementation was executed in an isolated MySQL 8.0.45 database using the supplied synthetic datasets.
 
-* `employee_id`
-* `name`
-* `branch_id`
-* `thp`
-* `start_date`
+### August 2026 Validation
 
-### `emp_data`
+| Metric | Result |
+|---|---:|
+| Source records validated | 25,137 |
+| Identifiable employees | 25,129 |
+| Affected source rows | 55 |
+| Affected identifiable employees | 47 |
+| Initial record-level affected rate | 0.2188% |
+| Initial employee-level affected rate | 0.1870% |
+| Exact duplicate groups | 8 |
+| Excess duplicate rows | 8 |
 
-Employee-level premium data received from HR.
+### Reconciliation Findings Across All Periods
 
-Key fields include:
+| Finding category | Count |
+|---|---:|
+| Employee-level findings | 62 |
+| City-level numerical differences | 23 |
+| HR-only city-period keys | 11 |
+| Ambiguous Finance keys | 3 |
+| City-reference findings | 5 |
+| Total findings | 104 |
 
-* `prem_date`
-* `emp_id`
-* `name`
-* `city_code`
-* `thp`
-* `premium`
+All current findings remain pending confirmation. The final unresolved rates and synthetic target achievement have not been established.
 
-### `finance_data`
+A finding indicates a condition requiring review. It does not establish a confirmed error, financial loss or fraudulent activity.
 
-Aggregated financial data received from Finance.
+## Analytical Decisions
 
-Key fields include:
+- Record-level metrics measure affected source rows against the original validated population.
+- Employee-level metrics measure the impact on distinct identifiable employees.
+- Multiple findings affecting the same source row or employee are counted only once in their respective overall rates.
+- Exact duplicate groups and excess duplicate rows are measured separately.
+- Ambiguous Finance totals are flagged rather than automatically aggregated.
+- Missing financial information is not assumed to be zero.
+- Initial findings and resolution history remain separate from subsequent validation runs.
 
-* `prem_date`
-* `city_code`
-* `city_name`
-* `total_emp`
-* `total_thp`
-* `total_premium`
+## Technical Skills Demonstrated
 
-### `city_branch`
+- MySQL and relational data analysis
+- Common table expressions and window functions
+- Multi-table joins and conditional aggregation
+- Financial data reconciliation
+- Data quality validation and exception management
+- Metric definition and reporting
+- Source-row traceability and resolution tracking
+- SQL testing and documentation
 
-Internal city and branch reference data.
+## Reproducing the Project
 
-Key fields include:
+The SQL scripts, source datasets and exported results are included in this repository.
 
-* `city_code`
-* `city_name`
-* `branch_code`
+- [Manual execution guide](docs/manual-verification.md)
+- [Technical reference](docs/technical-reference.md)
+- [Business case study](docs/case-study.md)
+- [Current-run outputs](outputs/current-run/)
 
-## Validation Workflow
+The current implementation preserves initial findings during revalidation and separates historical outputs from newly generated results.
 
-```text
-Internal master data
-        +
-Government HR employee data
-        ↓
-Employee-level validation
-        ↓
-Employee findings
-        ↓
-Government Finance totals
-        ↓
-City-level reconciliation
-        ↓
-City reconciliation findings
-        ↓
-City-reference comparison
-        ↓
-City mapping findings
-        ↓
-Cross-department confirmation
-        ↓
-Append-only resolution log
-        ↓
-Correction and validation rerun
-        ↓
-Monthly reconciliation summary
-```
-
-## Findings Tables
-
-### `employee_findings`
-
-Stores one row for each employee-level validation finding.
-
-Examples:
-
-* `DUPLICATE_RECORD`
-* `MISSING_EMPLOYEE_ID`
-* `THP_MISMATCH`
-* `EMPLOYEE_ID_AND_NAME_MISMATCH`
-* `EMPLOYEE_ID_AND_BRANCH_MISMATCH`
-* `PREMIUM_DATE_BEFORE_START_DATE`
-* `UNUSUAL_LOW_PREMIUM`
-* `UNUSUAL_HIGH_PREMIUM`
-
-The table preserves the values submitted by HR and the corresponding values available in the internal master or validation calculation.
-
-### `city_reconciliation_findings`
-
-Stores one row for each city and premium period where one or more HR totals do not match Finance totals.
-
-The comparison includes:
-
-* Total employees
-* Total THP
-* Total premium
-
-Differences are calculated as:
-
-```text
-HR value − Finance value
-```
-
-A positive value means HR reported more. A negative value means Finance reported more.
-
-### `city_mapping_findings`
-
-Stores neutral comparisons between city information submitted by Finance and the internal city reference.
-
-The city code is treated as the main system identifier. City-name differences are documented for discussion and are not automatically treated as errors.
-
-## Resolution Process
-
-Findings are discussed with the relevant internal team, government HR department, or government Finance department.
-
-Because those discussions happen through meetings, emails, and revised files, the database does not attempt to reproduce every interaction. Instead, it stores meaningful milestones in an append-only resolution log.
-
-Typical statuses include:
-
-* `PENDING_CONFIRMATION`
-* `RESOLVED`
-* `NO_CHANGE_REQUIRED`
-* `UNRESOLVED`
-
-Examples of possible outcomes:
-
-* HR confirms that its THP value is the latest, so the internal master is updated.
-* A duplicate employee row is confirmed and removed.
-* Finance recalculates its city totals after receiving corrected employee data.
-* A city-name difference is accepted as a harmless naming variation.
-* Supporting documentation is not received before the reporting cutoff, so the finding remains unresolved.
-
-## Error-Rate Calculation
-
-The monthly error rate is calculated using distinct unresolved employee records:
-
-```text
-Distinct unresolved employee records
-÷
-Employee records validated
-×
-100
-```
-
-Multiple validation findings for the same employee are counted as one affected employee record.
-
-Example:
-
-```text
-2 unresolved employee records
-÷
-25,000 employee records
-×
-100
-=
-0.008%
-```
-
-This result is below the target of 0.01%.
-
-The SQL calculates the denominator from the actual employee data for each `prem_date`; it does not hard-code 25,000.
-
-## Repository Structure
-
-```text
-institutional-data-reconciliation/
-├── README.md
-├── data/
-│   ├── README.md
-│   ├── master_employee_synthetic.csv
-│   ├── employee_data_synthetic.csv
-│   ├── finance_data_synthetic.csv
-│   └── city_branch_synthetic.csv
-├── sql/
-│   ├── 01_create_tables.sql
-│   ├── 02_employee_findings.sql
-│   ├── 03_city_reconciliation.sql
-│   ├── 04_city_mapping_comparison.sql
-│   ├── 05_resolution_log.sql
-│   └── 06_summary_views.sql
-├── outputs/
-│   ├── employee_findings_sample.csv
-│   ├── city_reconciliation_findings_sample.csv
-│   ├── city_mapping_findings_sample.csv
-│   ├── finding_resolution_log_sample.csv
-│   └── monthly_reconciliation_summary.csv
-└── docs/
-    ├── case-study.md
-    └── technical-reference.md
-```
-
-## Technical Requirements
-
-* MySQL 8.0 or later
-* Window-function support
-* Source data loaded into:
-
-  * `master_emp`
-  * `emp_data`
-  * `finance_data`
-  * `city_branch`
-
-## Running the Project
-
-Run the SQL files in this order:
-
-```text
-01_create_tables.sql
-02_employee_findings.sql
-03_city_reconciliation.sql
-04_city_mapping_comparison.sql
-05_resolution_log.sql
-06_summary_views.sql
-```
-
-After the initial findings are generated:
-
-1. Add confirmation and resolution rows to `finding_resolution_log`.
-2. Apply the agreed corrections to the appropriate synthetic source.
-3. Rerun the validation.
-4. Query the monthly summary.
-
-Example:
-
-```sql
-SELECT *
-FROM vw_monthly_reconciliation_summary
-WHERE prem_date = '2026-08-01';
-```
-
-## Final Output
-
-| prem_date  | records_validated | findings_detected | resolved_findings | no_change_required | pending_findings | unresolved_employee_records | final_error_rate_pct | target_met |
-| ---------- | ----------------: | ----------------: | ----------------: | -----------------: | ---------------: | --------------------------: | -------------------: | ---------- |
-| 2026-08-01 |            25,000 |                82 |                75 |                  5 |                0 |                           2 |               0.0080 | YES        |
-
-
-## Skills Demonstrated
-
-* SQL data validation
-* Exploratory anomaly detection
-* Cross-source reconciliation
-* Employee and financial data-quality control
-* Master-data comparison
-* Risk-signal identification
-* Stakeholder coordination
-* Append-only audit logging
-* Monthly reporting controls
-* Root-cause analysis
-* Large-scale data integrity management
-
-## Important Interpretation
-
-This project detects inconsistencies and potential risk indicators. It does not classify every mismatch as fraud.
-
-A finding may represent:
-
-* A data-entry problem
-* An outdated internal record
-* A legitimate HR update
-* A duplicate submission
-* A timing or cutoff difference
-* A billing inconsistency
-* A process-control weakness
-* A pattern requiring further investigation
-
-Confirmed fraud would require a separate authorized investigation.
+Source-row identifiers are reproducible when the same ordered CSV is loaded into an empty table. Additional implementation limitations and historical compatibility issues are documented in the technical reference.
 
 ## Project Outcome
 
-The workflow demonstrates how I:
+This project demonstrates how financial reconciliation can support data quality monitoring, discrepancy investigation and operational reporting through transparent business rules and reproducible SQL analysis.
 
-* Validated large institutional datasets from independently managed sources
-* Identified discrepancies before they entered official reporting
-* Produced traceable evidence for cross-department discussion
-* Coordinated resolution without assuming one source was always correct
-* Verified corrected records through validation reruns
-* Maintained the final employee-record error rate below the required threshold
+The objective is not simply to produce a low error rate, but to ensure that reported results are supported by consistent definitions and traceable evidence.
