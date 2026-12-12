@@ -4,13 +4,25 @@ A synthetic SQL case study demonstrating cross-source employee premium reconcili
 
 ## Project Overview
 
-This project recreates a monthly institutional data-reconciliation workflow from my previous professional experience.
+A SQL-based financial data reconciliation case study that recreates a monthly reporting workflow involving employee-level premium submissions, aggregated financial reports and internal employee master data.
 
-Each reporting period, employee-level premium data was received from a government HR department, while city-level financial totals were received separately from a government Finance department. Because the two departments maintained their data independently, their records did not always reconcile.
+The project demonstrates cross-source reconciliation, business-rule validation, discrepancy investigation, resolution tracking and reporting-quality monitoring.
 
-Before preparing official reports, I validated both submissions against the internal master data maintained by my company, documented discrepancies, coordinated confirmation with the relevant parties, and reran the validation after corrections were applied.
+Based on my professional experience in the pension and social insurance sector, the workflow illustrates how analysts can identify inconsistencies, coordinate corrections and maintain traceable reporting processes across independently managed data sources.
 
-The workflow was designed to maintain a post-reconciliation employee-record error rate below **0.01%**.
+Data disclosure: All datasets, identifiers, financial values, findings and resolution outcomes in this repository are synthetic. The business context and analytical methodology are adapted from professional experience.
+
+## Business Objectives
+
+Reconcile employee and financial records across multiple sources.
+
+Identify discrepancies in participant information, premium amounts and city-level financial totals.
+
+Distinguish legitimate data differences from errors requiring investigation.
+
+Maintain a traceable history of findings and resolution decisions.
+
+Produce monthly reconciliation summaries to support operational review and reporting.
 
 > **Data disclosure:** This repository is a sanitized synthetic reconstruction of a real operational workflow. The business context and validation methodology reflect professional experience, while all names, identifiers, values, anomalies, and resolution outcomes shown here are synthetic.
 
