@@ -1,0 +1,11 @@
+# Institutional employee premium reconciliation
+
+This synthetic case study reconstructs a reconciliation workflow informed by professional experience. The professional context involved comparing government HR employee submissions and Finance city totals with internal employee and city references, discussing discrepancies with relevant parties, and rerunning checks after agreed corrections. The data, findings, and resolution outcomes in this project are synthetic; they do not establish real-world outcomes.
+
+The SQL checks duplicate submissions, absent employee IDs, THP and name differences, branch allocations, date relationships, and unusual premiums. It compares HR totals with Finance by city and examines differences in city descriptions. A finding identifies a condition for review; it does not determine which source is correct or establish fraud.
+
+The supplied historical exports contain 54 employee, 27 city reconciliation, and 5 city mapping findings, and 172 resolution-history rows. Their latest-status extract contains 84 resolved and 2 unresolved rows. These are historical synthetic exports, not proof that corrections were applied or independently verified. Seven history keys do not match their finding periods, and the current SQL generates different finding IDs. See the [technical reference](technical-reference.md) for the limitations.
+
+The synthetic scenario uses a target below 0.01% for the record-level unresolved rate. The revised SQL reports separate record-level and identifiable-employee rates against the initial population, with distinct source-row links and a separate missing-ID count. In an isolated MySQL run, August's initial affected rates were 0.2188% of rows and 0.1870% of identifiable employees. All new findings were pending, so these are also provisional unresolved rates, not confirmed errors. Definitive unresolved rates remain blank until resolution evidence is complete. The former illustrative 0.008% is not a verified project result or a personal achievement.
+
+This work illustrates SQL validation, financial reconciliation, exception management, operational reporting, and neutral treatment of conflicting sources. Independent review and reproduction remain appropriate before publication.

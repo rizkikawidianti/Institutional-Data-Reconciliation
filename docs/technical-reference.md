@@ -1,0 +1,39 @@
+# Technical reference
+
+## Scope and historical evidence
+
+Four synthetic CSVs represent internal employee and city references, HR employee premium rows, and Finance city totals. Employee checks cover exact duplicates, conflicting rows for an employee ID, missing IDs, IDs absent from the master, pay/name/branch/date differences, and unusual premium values. Premiums outside 640,000–960,000 are flagged; 8% of THP is the synthetic comparison value. City severity thresholds are prioritization rules, not evidence of fraud.
+
+The [historical exports](../outputs/historical/README.md) have 54 employee, 27 city and 5 mapping findings. Their 172 history rows comprise two events for each of 86 IDs; the latest extract has 84 `RESOLVED` and 2 `UNRESOLVED`. Those are synthetic historical statuses, not independent confirmation of corrections. Seven employee findings have earlier periods while their corresponding log entries use `2026-08-01`; joining by period and ID leaves seven unmatched keys on each side. Historical sequential IDs contain `202607` and differ from the current IDs. The mapping export lacks columns in the new schema and the city export has duplicate city keys. These files remain separate, unchanged in content, and must not be loaded as current findings or automatically remapped. The latest-status CSV includes an extra `rn` column. The wrongly labeled monthly summary was an identical copy and was removed in the earlier audit.
+
+The current-run export notes retain their original text and refer to historical files in the parent directory. Those files were subsequently moved to `outputs/historical/`; the notes themselves were intentionally preserved unchanged.
+
+## Population, source-row IDs and runs
+
+`00_load_sources.sql` assigns `source_row_id` in CSV load order. Loading the same unchanged CSV in the same order into a new empty table reproduces these ordinal IDs, including separate IDs for identical rows. They identify positions in that specific source snapshot, not intrinsic identities: reordering or inserting rows into a replacement CSV shifts IDs. Preserve the loaded table and IDs across updates and revalidation; keep the original CSV and document its version. Do not infer continuity after a reordered reload. The original source CSV is not altered.
+
+`02` snapshots HR rows to `run_employee_rows` and generates one employee finding per affected source row and rule. The composite foreign key provides the finding-to-row link; the unique row/rule constraint prevents duplicate links for one rule. `run_id` distinguishes initial and revalidation findings; revalidation points to a completed initial run. Scripts append under a new run ID and do not truncate previous findings or history. SQL user privileges or manual updates can still change tables, so export/back up the initial snapshot before a rerun. Reference and Finance inputs are not snapshotted; retain their source files and versions for reproducibility. Stop on the first script error: a partial run is not a completed validation.
+
+## Metrics
+
+The monthly view uses each initial run's immutable-by-workflow HR snapshot as the denominator for both initial and unresolved measures:
+
+* Initial record affected percentage: distinct source rows with at least one employee finding / all baseline HR rows × 100. Missing IDs are included.
+* Initial employee affected percentage: distinct nonblank employee IDs with at least one finding / distinct nonblank employee IDs in the same baseline period × 100. Unidentifiable employees are excluded.
+* Provisional unresolved percentages use distinct source rows or nonblank IDs with at least one initial finding whose latest status is pending, unresolved, or absent, over the same respective denominators. Overlapping findings are counted once. City and mapping findings do not enter these metrics.
+
+Unresolved is a status-based view of the initial findings, not a comparison of changed source rows. New revalidation findings remain separate and do not automatically resolve initial findings. A provisional rate is not a definitive final result. The final fields and synthetic target flag remain NULL until the initial run is completed and every employee finding has a terminal status (`RESOLVED`, `NO_CHANGE_REQUIRED`, or `UNRESOLVED`) with an action and notes; resolved/no-change statuses additionally require a confirmed source. This gate checks field completeness, not the truth of the evidence. Historical logs are incompatible and excluded. The threshold is strictly below 0.01% for the record-level unresolved percentage only; the unrounded value determines the flag.
+
+Exact duplicate groups use period, ID, name, city, THP and premium. Each row in such a group is affected; groups, all involved rows, excess rows (`group size - 1`), and distinct identifiable employees are reported separately. A nonblank employee ID with differing source values in the same period triggers `CONFLICTING_EMPLOYEE_RECORD`, independently of exact duplication. Rows with missing IDs are reported separately and are not counted as identifiable employees. SQL collation affects equality and should be recorded during verification.
+
+## City reconciliation
+
+The combined key set includes HR-only and Finance-only period/city keys. Blank codes are treated as missing. The current query reports `MISSING_KEY`, `DUPLICATE_FINANCE_KEY`, `HR_ONLY`, `FINANCE_ONLY`, `MISSING_VALUES`, or `NUMERICAL_DIFFERENCE`; fully matching keys are omitted. Separate flags expose missing keys and values even when another category has priority. Duplicate Finance totals are not added or compared, and missing numbers are not changed to zero. HR sums with missing amounts are flagged and excluded from definitive comparison. HR counts use nonblank employee IDs and a missing ID flags the key as incomplete. The reference comparison separately reports missing codes/names, absent codes, and name differences. `07` exports ambiguous and incomplete keys for review.
+
+The CSV audit found 11 HR-only city-period keys, no Finance-only keys, and three duplicated Finance city-period keys. The rewritten query produced the same three counts in the MySQL run and classified 23 additional numerical-difference keys. Different names and totals at duplicate Finance keys require review, not automatic aggregation or remapping.
+
+## Verification limits
+
+The supplied `07_audit_queries.sql` covers source IDs, duplicate groups, missing IDs, overlapping rules, metric denominators, registry/history links, city keys, missing values, and snapshot preservation. Preflight requires non-null HR periods and unique nonblank master employee IDs and reference city codes to prevent join multiplication. SQL Server's `sqlcmd` is not suitable for this MySQL dialect.
+
+On 2026-12-12 the source loader and scripts `01`–`07` ran against the supplied CSVs in an isolated MySQL 8.0.45 database with `utf8mb4_0900_ai_ci` collation and strict SQL mode. An unchanged revalidation used a different run ID: initial finding and history exports matched the pre-rerun capture, and the two HR snapshots matched row by row. Reimporting the unchanged ordered HR CSV into an empty temporary table reproduced all 25,144 IDs and values. Checks found zero broken employee-row links, missing registry/history links, or orphaned current history. Rollback-only fixtures exercised missing IDs, conflicting IDs, missing values/keys, Finance-only keys, overlapping employee rules, deduplicated affected rows, and the pending-evidence gate; all assertions returned 1. No fixture run or fixture rows remained after rollback. These checks do not validate real-world resolutions or arbitrary future data. [Current-run exports](../outputs/current-run/README.md) retain the actual synthetic results; use the [manual guide](manual-verification.md) to reproduce them.
